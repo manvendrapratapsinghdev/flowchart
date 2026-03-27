@@ -1,0 +1,66 @@
+graph TB
+    Start["User Request / Jira Ticket<br/>Input: requirement, priority, env, constraints"] --> Orchestrator["@orchestrator<br/>Task Intake + Planning"]
+    Orchestrator --> JiraCheck{"xxx ticket?"}
+    JiraCheck -->|"Yes"| JiraSkill["Skill: jira-task-parsing<br/>Create structured subtasks"]
+    JiraCheck -->|"No"| Route["Route by work type"]
+    JiraSkill --> Route
+
+    Route --> WorkType{"Work Type?"}
+    WorkType -->|"Feature"| FlowFeature["@flutter → @unit-test → @qa"]
+    WorkType -->|"Bug"| FlowBug["@flutter → @qa"]
+    WorkType -->|"Performance"| FlowPerf["@performance → @flutter → @qa"]
+    WorkType -->|"Security"| FlowSec["@security → @flutter → @qa"]
+    WorkType -->|"Crashlytics"| FlowCrash["@crashlytics → @flutter → @unit-test → @qa"]
+
+    FlowFeature --> QA["@qa Final Verification<br/>tests + analyze + format + regression"]
+    FlowBug --> QA
+    FlowPerf --> QA
+    FlowSec --> QA
+    FlowCrash --> QA
+
+    QA --> QAResult{"QA Status?"}
+    QAResult -->|"APPROVED"| OrchestratorClose["@orchestrator Closeout<br/>summary + evidence + next steps"]
+    QAResult -->|"NEEDS REWORK / REJECTED"| Rework["Rework Loop<br/>Back to responsible agent"]
+    Rework --> Route
+
+    Orchestrator --> Delegation["Delegation Packet<br/>Objective + Files + Acceptance Criteria + Constraints"]
+    Delegation -.-> FlowFeature
+    Delegation -.-> FlowBug
+    Delegation -.-> FlowPerf
+    Delegation -.-> FlowSec
+    Delegation -.-> FlowCrash
+
+    FlowFeature --> Handoff["Handoff Packet<br/>Status + Files + Test/Scan Results + Issues + Next Agent"]
+    FlowBug --> Handoff
+    FlowPerf --> Handoff
+    FlowSec --> Handoff
+    FlowCrash --> Handoff
+    Handoff --> QA
+
+    QA -.-> CodeReview["Skill: code-review<br/>Pre-merge checklist"]
+    FlowFeature -.-> UnitTestingSkill["Skill: unit-testing<br/>Provider/repo/widget test recipes"]
+    FlowCrash -.-> UnitTestingSkill
+
+    OrchestratorClose --> Done["DONE"]
+
+    classDef startNode   fill:#D1F2EB,stroke:#17A589,color:#0E6655,font-weight:600
+    classDef decision    fill:#FFF3CD,stroke:#F0AD00,color:#5A3E00,font-weight:600
+    classDef orchestrator fill:#D6DBDF,stroke:#717D7E,color:#1C2833,font-weight:600
+    classDef route       fill:#EBF5FB,stroke:#85C1E9,color:#1A5276
+    classDef flow        fill:#D6EAF8,stroke:#2E86C1,color:#1A4A6B
+    classDef qa          fill:#D5F5E3,stroke:#1E8449,color:#145A32,font-weight:600
+    classDef rework      fill:#FADBD8,stroke:#E74C3C,color:#7B241C,font-weight:600
+    classDef skill       fill:#E8DAEF,stroke:#7D3C98,color:#4A235A
+    classDef packet      fill:#FDEBD0,stroke:#E67E22,color:#784212
+    classDef done        fill:#A9DFBF,stroke:#1E8449,color:#0B5345,font-weight:700
+
+    class Start startNode
+    class JiraCheck,WorkType,QAResult decision
+    class Orchestrator,OrchestratorClose orchestrator
+    class Route route
+    class FlowFeature,FlowBug,FlowPerf,FlowSec,FlowCrash flow
+    class QA qa
+    class Rework rework
+    class JiraSkill,CodeReview,UnitTestingSkill skill
+    class Delegation,Handoff packet
+    class Done done

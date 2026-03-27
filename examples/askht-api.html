@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Askht Api</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --primary: #001F5C;
+      --accent:  #E63946;
+      --bg:      #F4F6FB;
+      --card:    #FFFFFF;
+      --border:  #D0D7E8;
+      --text:    #1A1A2E;
+      --muted:   #5A6A8A;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #001F5C 0%, #002d80 100%);
+      color: white;
+      padding: 36px 40px 28px;
+      border-bottom: 4px solid #E63946;
+    }
+    header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+    header p {
+      margin-top: 6px;
+      font-size: 13px;
+      opacity: 0.75;
+      font-weight: 300;
+    }
+    main {
+      max-width: 1300px;
+      margin: 40px auto;
+      padding: 0 24px 80px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #D0D7E8;
+      box-shadow: 0 4px 24px rgba(0,31,92,0.08);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 20px 28px 16px;
+      border-bottom: 1px solid #D0D7E8;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .badge {
+      background: #001F5C;
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      white-space: nowrap;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .card-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #001F5C;
+      margin-bottom: 4px;
+    }
+    .card-header p {
+      font-size: 13px;
+      color: #5A6A8A;
+      line-height: 1.5;
+    }
+    .diagram-wrap {
+      padding: 40px 24px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      min-height: 200px;
+    }
+    .mermaid { min-width: 400px; }
+    .toolbar {
+      padding: 14px 28px;
+      border-top: 1px solid #D0D7E8;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: #001F5C;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover {
+      background: #002d80;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(0,31,92,0.28);
+    }
+    .btn:active { transform: translateY(0); box-shadow: none; }
+    .btn svg { flex-shrink: 0; }
+    .btn-secondary {
+      background: #F4F6FB;
+      color: #001F5C;
+      border: 1.5px solid #C5CEE8;
+    }
+    .btn-secondary:hover {
+      background: #E8EDF7;
+      box-shadow: 0 4px 14px rgba(0,31,92,0.12);
+    }
+    .status {
+      font-size: 12px;
+      color: #5A6A8A;
+      min-width: 120px;
+      text-align: right;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: #8A9ABB;
+      border-top: 1px solid #E4E9F2;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Askht Api</h1>
+  <p>Generated from askht-api.mmd · 04 Mar 2026</p>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-header">
+      <span class="badge">Flow</span>
+      <div>
+        <h2>Askht Api</h2>
+        <p>Generated from askht-api.mmd · 04 Mar 2026</p>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="mermaid" id="theDiagram">
+        graph TB
+            Start["User Request / Jira Ticket<br/>Input: requirement, priority, env, constraints"] --> Orchestrator["@orchestrator<br/>Task Intake + Planning"]
+            Orchestrator --> JiraCheck{"xxx ticket?"}
+            JiraCheck -->|"Yes"| JiraSkill["Skill: jira-task-parsing<br/>Create structured subtasks"]
+            JiraCheck -->|"No"| Route["Route by work type"]
+            JiraSkill --> Route
+
+            Route --> WorkType{"Work Type?"}
+            WorkType -->|"Feature"| FlowFeature["@flutter → @unit-test → @qa"]
+            WorkType -->|"Bug"| FlowBug["@flutter → @qa"]
+            WorkType -->|"Performance"| FlowPerf["@performance → @flutter → @qa"]
+            WorkType -->|"Security"| FlowSec["@security → @flutter → @qa"]
+            WorkType -->|"Crashlytics"| FlowCrash["@crashlytics → @flutter → @unit-test → @qa"]
+
+            FlowFeature --> QA["@qa Final Verification<br/>tests + analyze + format + regression"]
+            FlowBug --> QA
+            FlowPerf --> QA
+            FlowSec --> QA
+            FlowCrash --> QA
+
+            QA --> QAResult{"QA Status?"}
+            QAResult -->|"APPROVED"| OrchestratorClose["@orchestrator Closeout<br/>summary + evidence + next steps"]
+            QAResult -->|"NEEDS REWORK / REJECTED"| Rework["Rework Loop<br/>Back to responsible agent"]
+            Rework --> Route
+
+            Orchestrator --> Delegation["Delegation Packet<br/>Objective + Files + Acceptance Criteria + Constraints"]
+            Delegation -.-> FlowFeature
+            Delegation -.-> FlowBug
+            Delegation -.-> FlowPerf
+            Delegation -.-> FlowSec
+            Delegation -.-> FlowCrash
+
+            FlowFeature --> Handoff["Handoff Packet<br/>Status + Files + Test/Scan Results + Issues + Next Agent"]
+            FlowBug --> Handoff
+            FlowPerf --> Handoff
+            FlowSec --> Handoff
+            FlowCrash --> Handoff
+            Handoff --> QA
+
+            QA -.-> CodeReview["Skill: code-review<br/>Pre-merge checklist"]
+            FlowFeature -.-> UnitTestingSkill["Skill: unit-testing<br/>Provider/repo/widget test recipes"]
+            FlowCrash -.-> UnitTestingSkill
+
+            OrchestratorClose --> Done["DONE"]
+
+            classDef startNode   fill:#D1F2EB,stroke:#17A589,color:#0E6655,font-weight:600
+            classDef decision    fill:#FFF3CD,stroke:#F0AD00,color:#5A3E00,font-weight:600
+            classDef orchestrator fill:#D6DBDF,stroke:#717D7E,color:#1C2833,font-weight:600
+            classDef route       fill:#EBF5FB,stroke:#85C1E9,color:#1A5276
+            classDef flow        fill:#D6EAF8,stroke:#2E86C1,color:#1A4A6B
+            classDef qa          fill:#D5F5E3,stroke:#1E8449,color:#145A32,font-weight:600
+            classDef rework      fill:#FADBD8,stroke:#E74C3C,color:#7B241C,font-weight:600
+            classDef skill       fill:#E8DAEF,stroke:#7D3C98,color:#4A235A
+            classDef packet      fill:#FDEBD0,stroke:#E67E22,color:#784212
+            classDef done        fill:#A9DFBF,stroke:#1E8449,color:#0B5345,font-weight:700
+
+            class Start startNode
+            class JiraCheck,WorkType,QAResult decision
+            class Orchestrator,OrchestratorClose orchestrator
+            class Route route
+            class FlowFeature,FlowBug,FlowPerf,FlowSec,FlowCrash flow
+            class QA qa
+            class Rework rework
+            class JiraSkill,CodeReview,UnitTestingSkill skill
+            class Delegation,Handoff packet
+            class Done done
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <span class="status" id="dlStatus"></span>
+      <button class="btn btn-secondary" id="dlSvgBtn" onclick="downloadSVG()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download as SVG
+      </button>
+      <button class="btn" id="dlBtn" onclick="downloadPNG()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download as PNG
+      </button>
+    </div>
+  </div>
+</main>
+
+<footer>Generated 04 Mar 2026 &middot; Mermaid.js v10 &middot; graph TB</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "base",
+    themeVariables: {
+      primaryColor:       "#EEF2FF",
+      primaryTextColor:   "#1A1A2E",
+      primaryBorderColor: "#C5CEE8",
+      lineColor:          "#5A6A8A",
+      secondaryColor:     "#F3E5F5",
+      tertiaryColor:      "#FFF8E1",
+      fontSize:           "14px"
+    },
+    flowchart: { curve: "basis", padding: 20 }
+  });
+
+  function downloadPNG() {
+    const btn    = document.getElementById("dlBtn");
+    const status = document.getElementById("dlStatus");
+    const svg    = document.querySelector("#theDiagram svg");
+
+    if (!svg) {
+      if (status) status.textContent = "Diagram not ready — please wait.";
+      return;
+    }
+
+    if (btn)    btn.disabled = true;
+    if (status) status.textContent = "Preparing…";
+
+    const scale  = 3;
+    const bbox   = svg.getBoundingClientRect();
+    const w      = Math.ceil(bbox.width);
+    const h      = Math.ceil(bbox.height);
+
+    const clone = svg.cloneNode(true);
+    clone.setAttribute("xmlns",       "http://www.w3.org/2000/svg");
+    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+    clone.setAttribute("width",  w);
+    clone.setAttribute("height", h);
+
+    // Inline computed styles so canvas renders colours correctly
+    const srcEls = svg.querySelectorAll("*");
+    const dstEls = clone.querySelectorAll("*");
+    const CSS_PROPS = [
+      "fill","stroke","stroke-width","stroke-dasharray",
+      "font-family","font-size","font-weight","font-style",
+      "opacity","color"
+    ];
+    srcEls.forEach((src, i) => {
+      try {
+        const cs = window.getComputedStyle(src);
+        let style = "";
+        CSS_PROPS.forEach(p => {
+          const v = cs.getPropertyValue(p);
+          if (v) style += `${p}:${v};`;
+        });
+        if (style) dstEls[i].setAttribute("style", style);
+      } catch(e) {}
+    });
+
+    // White background
+    const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bg.setAttribute("width",  w);
+    bg.setAttribute("height", h);
+    bg.setAttribute("fill",   "#ffffff");
+    clone.insertBefore(bg, clone.firstChild);
+
+    const svgStr     = new XMLSerializer().serializeToString(clone);
+    const svgDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width  = w * scale;
+      canvas.height = h * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const a = document.createElement("a");
+      a.download = "askht-api.png";
+      a.href     = canvas.toDataURL("image/png");
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      if (btn)    { btn.disabled = false; }
+      if (status) status.textContent = "Downloaded!";
+      setTimeout(() => { if (status) status.textContent = ""; }, 3000);
+    };
+    img.onerror = () => {
+      if (btn)    btn.disabled = false;
+      if (status) status.textContent = "Error — try a different browser.";
+    };
+    img.src = svgDataUrl;
+  }
+
+  function downloadSVG() {
+    const btn    = document.getElementById("dlSvgBtn");
+    const status = document.getElementById("dlStatus");
+    const svg    = document.querySelector("#theDiagram svg");
+
+    if (!svg) {
+      if (status) status.textContent = "Diagram not ready — please wait.";
+      return;
+    }
+
+    const clone = svg.cloneNode(true);
+    clone.setAttribute("xmlns",       "http://www.w3.org/2000/svg");
+    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+
+    // Inline computed styles
+    const srcEls = svg.querySelectorAll("*");
+    const dstEls = clone.querySelectorAll("*");
+    const CSS_PROPS = [
+      "fill","stroke","stroke-width","stroke-dasharray",
+      "font-family","font-size","font-weight","font-style",
+      "opacity","color"
+    ];
+    srcEls.forEach((src, i) => {
+      try {
+        const cs = window.getComputedStyle(src);
+        let style = "";
+        CSS_PROPS.forEach(p => {
+          const v = cs.getPropertyValue(p);
+          if (v) style += `${p}:${v};`;
+        });
+        if (style) dstEls[i].setAttribute("style", style);
+      } catch(e) {}
+    });
+
+    // White background rect
+    const bbox = svg.getBoundingClientRect();
+    const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bg.setAttribute("width",  Math.ceil(bbox.width));
+    bg.setAttribute("height", Math.ceil(bbox.height));
+    bg.setAttribute("fill",   "#ffffff");
+    clone.insertBefore(bg, clone.firstChild);
+
+    const svgStr  = new XMLSerializer().serializeToString(clone);
+    const blob    = new Blob([svgStr], {type: "image/svg+xml;charset=utf-8"});
+    const url     = URL.createObjectURL(blob);
+    const a       = document.createElement("a");
+    a.download    = "askht-api.svg";
+    a.href        = url;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    if (status) status.textContent = "Downloaded!";
+    setTimeout(() => { if (status) status.textContent = ""; }, 3000);
+  }
+</script>
+
+</body>
+</html>

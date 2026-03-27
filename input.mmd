@@ -1,0 +1,81 @@
+flowchart TD
+    %% Plain-language explanation:
+    %% 1) User sends a search request.
+    %% 2) System classifies intent (news, horoscope, follow-up, off-topic, subscription).
+    %% 3) If request is off-topic/violation/subscription-related, return a polite redirect/refusal.
+    %% 4) For valid intents, extract date range and run hybrid retrieval.
+    %% 5) Hybrid retrieval combines keyword + vector results, then optionally reranks.
+    %% 6) If no articles are found, return trending/explore suggestions.
+    %% 7) If articles are found, deduplicate and keep top results.
+    %% 8) Build context based on body mode, then generate summary + Q&A.
+    %% 9) Save Q&A and conversation memory for follow-up continuity.
+    %% 10) Only if answer is missing/refusal (or no articles) and follow-up IDs are present, fetch saved answer as fallback.
+    %% 11) Final response returns summary/answer, questions, and response_id.
+
+    A([User sends search request]) --> B[Classify intent via LLM: news / horoscope / follow_up / off_topic / subscription]
+
+    B --> C{Intent type?}
+
+    C -- off_topic / violation / subscription --> D([Return polite refusal or redirect response])
+
+    C -- news / question / follow_up / horoscope --> E[Extract date range from query]
+
+    E --> F
+
+    F6 --> G{Articles found?}
+    G -- No --> D2([Return trending or explore articles])
+
+    G -- Yes --> H[Deduplicate articles and keep top 5]
+
+    H --> I{body mode?}
+
+    I -- body=true --> J[Build full article body context]
+    I -- body=false --> K[Build article summary links context]
+
+    J --> L[AI generates Summary + Questions + Answers]
+    K --> L
+
+    L --> M{Q&A found?}
+    M -- Yes --> N[(Save Q&A pairs)]
+    M -- No --> O
+
+    N --> O[Save conversation to memory]
+
+    O --> P{"Answer refused AND \n is_follow_up"}
+
+    P -- No --> Q([Return LLM summary + questions])
+
+    P -- Yes --> R[(Look up saved answer)]
+
+    R --> S{Answer found?}
+    S -- No --> Q
+    S -- Yes --> T([return saved answer + new questions ])
+
+    subgraph Hybrid_Search
+        direction LR
+        F[Run Hybrid Search]
+        F1[Keyword Search using Atlas text index]
+        F2[Vector Search using embedding similarity]
+        F3[RRF merge keyword and vector scores]
+        F4{Rerank enabled?}
+        F5[Voyage AI Rerank]
+
+        F --> F1 & F2
+        F1 --> F3
+        F2 --> F3
+        F3 --> F4
+        F4 -- Yes --> F5
+        F4 -- No --> F6[Apply recency and date range filter]
+        F5 --> F6
+    end
+
+    style D fill:#e74c3c,stroke:#c0392b,color:#fff,font-weight:bold
+    style D2 fill:#e74c3c,stroke:#c0392b,color:#fff,font-weight:bold
+    style N fill:#27ae60,stroke:#1e8449,color:#fff,font-weight:bold
+    style R fill:#27ae60,stroke:#1e8449,color:#fff,font-weight:bold
+    style Q fill:#2980b9,stroke:#1a5276,color:#fff,font-weight:bold
+    style T fill:#2980b9,stroke:#1a5276,color:#fff,font-weight:bold
+    style P fill:#f39c12,stroke:#d68910,color:#fff,font-weight:bold
+    style S fill:#f39c12,stroke:#d68910,color:#fff,font-weight:bold
+    style C fill:#8e44ad,stroke:#6c3483,color:#fff,font-weight:bold
+    style I fill:#16a085,stroke:#0e6655,color:#fff,font-weight:bold
